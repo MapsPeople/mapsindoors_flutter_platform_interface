@@ -94,9 +94,8 @@ class MethodChannelDisplayRule extends DisplayRulePlatform {
 
   @override
   Future<Color?> getPolygonFillColor(MPDisplayRuleId id) async {
-    return (await displayRuleMethodChannel
-            .invokeMethod<String>("DRU_getPolygonFillColor", {"id": id.value}))
-        ?.toColor();
+    return _colorFromHex(await displayRuleMethodChannel
+        .invokeMethod<String>("DRU_getPolygonFillColor", {"id": id.value}));
   }
 
   @override
@@ -113,9 +112,8 @@ class MethodChannelDisplayRule extends DisplayRulePlatform {
 
   @override
   Future<Color?> getPolygonStrokeColor(MPDisplayRuleId id) async {
-    return (await displayRuleMethodChannel.invokeMethod<String>(
-            "DRU_getPolygonStrokeColor", {"id": id.value}))
-        ?.toColor();
+    return _colorFromHex(await displayRuleMethodChannel
+        .invokeMethod<String>("DRU_getPolygonStrokeColor", {"id": id.value}));
   }
 
   @override
@@ -324,9 +322,8 @@ class MethodChannelDisplayRule extends DisplayRulePlatform {
 
   @override
   Future<Color?> getExtrusionColor(MPDisplayRuleId id) async {
-    return (await displayRuleMethodChannel
-            .invokeMethod<String>("DRU_getExtrusionColor", {"id": id.value}))
-        ?.toColor();
+    return _colorFromHex(await displayRuleMethodChannel
+        .invokeMethod<String>("DRU_getExtrusionColor", {"id": id.value}));
   }
 
   @override
@@ -349,9 +346,8 @@ class MethodChannelDisplayRule extends DisplayRulePlatform {
 
   @override
   Future<Color?> getWallColor(MPDisplayRuleId id) async {
-    return (await displayRuleMethodChannel
-            .invokeMethod<String>("DRU_getWallColor", {"id": id.value}))
-        ?.toColor();
+    return _colorFromHex(await displayRuleMethodChannel
+        .invokeMethod<String>("DRU_getWallColor", {"id": id.value}));
   }
 
   @override
@@ -547,9 +543,8 @@ class MethodChannelDisplayRule extends DisplayRulePlatform {
 
   @override
   Future<Color?> getBadgeFillColor(MPDisplayRuleId id) async {
-    return (await displayRuleMethodChannel
-            .invokeMethod<String>("DRU_getBadgeFillColor", {"id": id.value}))
-        ?.toColor();
+    return _colorFromHex(await displayRuleMethodChannel
+        .invokeMethod<String>("DRU_getBadgeFillColor", {"id": id.value}));
   }
 
   @override
@@ -573,9 +568,8 @@ class MethodChannelDisplayRule extends DisplayRulePlatform {
 
   @override
   Future<Color?> getBadgeStrokeColor(MPDisplayRuleId id) async {
-    return (await displayRuleMethodChannel
-            .invokeMethod<String>("DRU_getBadgeStrokeColor", {"id": id.value}))
-        ?.toColor();
+    return _colorFromHex(await displayRuleMethodChannel
+        .invokeMethod<String>("DRU_getBadgeStrokeColor", {"id": id.value}));
   }
 
   @override
@@ -623,9 +617,8 @@ class MethodChannelDisplayRule extends DisplayRulePlatform {
 
   @override
   Future<Color?> getLabelStyleHaloColor(MPDisplayRuleId id) async {
-    return (await displayRuleMethodChannel.invokeMethod<String>(
-            "DRU_getLabelStyleHaloColor", {"id": id.value}))
-        ?.toColor();
+    return _colorFromHex(await displayRuleMethodChannel
+        .invokeMethod<String>("DRU_getLabelStyleHaloColor", {"id": id.value}));
   }
 
   @override
@@ -636,9 +629,8 @@ class MethodChannelDisplayRule extends DisplayRulePlatform {
 
   @override
   Future<Color?> getLabelStyleTextColor(MPDisplayRuleId id) async {
-    return (await displayRuleMethodChannel.invokeMethod<String>(
-            "DRU_getLabelStyleTextColor", {"id": id.value}))
-        ?.toColor();
+    return _colorFromHex(await displayRuleMethodChannel
+        .invokeMethod<String>("DRU_getLabelStyleTextColor", {"id": id.value}));
   }
 
   @override

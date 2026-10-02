@@ -26,6 +26,17 @@ class MethodChannelDirectionsRenderer extends DirectionsRendererPlatform {
       directionsRendererMethodChannel.invokeMethod('DRE_clear');
 
   @override
+  Future<void> finishGuidance(double? usagePercentage) {
+    // Both SDKs already clamp to 0..100 and derive the percentage themselves for a non-finite value, so this is not papering over a divergence. It is wrapper-level defence: the value on the wire is already normalised, and one place answers for what the Dart API promises rather than two native implementations having to be kept in step with it.
+    final double? percentage =
+        (usagePercentage == null || !usagePercentage.isFinite)
+            ? null
+            : usagePercentage.clamp(0.0, 100.0).toDouble();
+    return directionsRendererMethodChannel
+        .invokeMethod('DRE_finishGuidance', {"usagePercentage": percentage});
+  }
+
+  @override
   Future<void> nextLeg() =>
       directionsRendererMethodChannel.invokeMethod('DRE_nextLeg');
 
@@ -42,6 +53,8 @@ class MethodChannelDirectionsRenderer extends DirectionsRendererPlatform {
             ?.map((key, value) => MapEntry(key, value.getImage().toString()))
       });
 
+  @Deprecated(
+      'Has no effect on iOS. Use setOptions(MPDirectionsRendererOptions(...)) with animationType, animationRepeating, animationSpeed and animationMinDuration instead')
   @override
   Future<void> setAnimatedPolyline(
           bool animated, bool repeating, int durationMs) =>
@@ -51,6 +64,23 @@ class MethodChannelDirectionsRenderer extends DirectionsRendererPlatform {
         "durationMs": durationMs
       });
 
+  @override
+  Future<void> setOptions(MPDirectionsRendererOptions options) =>
+      directionsRendererMethodChannel
+          .invokeMethod('DRE_setOptions', {"options": options._jsonEncode()});
+
+  @override
+  Future<MPDirectionsRendererOptions?> getOptions() async {
+    final options = await directionsRendererMethodChannel
+        .invokeMethod<String>('DRE_getOptions');
+    return MPDirectionsRendererOptions.fromJson(options);
+  }
+
+  @override
+  Future<void> clearOptions() =>
+      directionsRendererMethodChannel.invokeMethod('DRE_clearOptions');
+
+  @Deprecated('Use setOptions(MPDirectionsRendererOptions(...)) instead')
   @override
   Future<void> setPolyLineColors(Color foreground, Color background) =>
       directionsRendererMethodChannel.invokeMethod('DRE_setPolyLineColors', {

@@ -1,8 +1,10 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapsindoors_platform_interface/platform_library.dart';
+import 'package:pubspec_parse/pubspec_parse.dart';
 
 /// Test suite for [MethodChannelMapsindoors] platform interface implementation.
 ///
@@ -27,6 +29,13 @@ void main() {
   const testUserRoleId = "test_user_role";
   const testVenueId1 = "venue1";
   const testVenueId2 = "venue2";
+
+  // The plugin version the load calls carry for Insights attribution is a
+  // constant in lib/src/plugin_version.dart that bump_versions.sh keeps in step
+  // with this pubspec. Comparing against the pubspec here is what catches drift
+  final pubspecVersion = Pubspec.parse(File('pubspec.yaml').readAsStringSync())
+      .version!
+      .canonicalizedVersion;
 
   // Reusable test objects
   final testPoint =
@@ -356,7 +365,27 @@ void main() {
       expect(result, isNotNull);
       expect(result!.message, testApiKey);
       expect(result.code, 120);
-      expectMethodCall("MIN_initialize", {"key": testApiKey});
+      expectMethodCall("MIN_initialize",
+          {"key": testApiKey, "pluginVersion": pubspecVersion});
+    });
+
+    test("should post the load calls in the caller's own turn", () async {
+      // The channel is FIFO, so an app that fires load and, without awaiting it, another call in the same synchronous turn relies on load being posted first. That only holds while nothing in load or loadWithVenues is awaited before their invokeMethod; resolving the plugin version asynchronously there once broke it
+      final calls = <Future<dynamic>>[
+        platform.load(testApiKey),
+        platform.setLanguage(testLanguage),
+        platform.loadWithVenues(testApiKey, testVenueIds),
+        platform.setLanguage(testLanguage),
+      ];
+      await Future.wait(calls);
+
+      // Assert
+      expect(mockMethodChannel.invokedMethods, [
+        "MIN_initialize",
+        "MIN_setLanguage",
+        "MIN_loadWithVenues",
+        "MIN_setLanguage",
+      ]);
     });
 
     test("should synchronize content successfully", () async {
@@ -472,6 +501,71 @@ void main() {
       expect(result, isNotNull);
       expect(result!, true);
       expectMethodCall("MIN_setLanguage", {"language": "language"});
+    });
+
+    test("should set zh-Hans and zh-Hant byte-exact", () async {
+      // zh-Hans and zh-Hant differ only in the case-sensitive script
+      // subtag, so setLanguage must not lowercase the code and must not
+      // split it on the hyphen. See SPEX-1700.
+
+      // Act
+      final hans = await platform.setLanguage("zh-Hans");
+
+      // Assert
+      expect(hans, isNotNull);
+      expect(hans!, true);
+      expectMethodCall("MIN_setLanguage", {"language": "zh-Hans"});
+
+      // Act
+      final hant = await platform.setLanguage("zh-Hant");
+
+      // Assert
+      expect(hant, isNotNull);
+      expect(hant!, true);
+      expectMethodCall("MIN_setLanguage", {"language": "zh-Hant"});
+    });
+
+    test("should get a Chinese language code unchanged", () async {
+      // Arrange - narrow the mock for this test only, so the shared "en"
+      // response used by the other tests in this group stays untouched.
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(mainChannel, (MethodCall call) async {
+        mockMethodChannel.invokedMethods.add(call.method);
+        if (call.method == "MIN_getLanguage") {
+          return Future(() => "zh-Hant");
+        }
+        return null;
+      });
+
+      // Act
+      final result = await platform.getLanguage();
+
+      // Assert
+      expect(result, isNotNull);
+      expect(result!, "zh-Hant");
+      expectMethodCall("MIN_getLanguage");
+    });
+
+    test("should get available languages including Chinese", () async {
+      // Arrange - narrow the mock for this test only; the shared mock keeps
+      // returning ["da", "en"] for the first test in this group.
+      const chineseLanguages = ["en", "zh-Hans", "zh-Hant"];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(mainChannel, (MethodCall call) async {
+        mockMethodChannel.invokedMethods.add(call.method);
+        if (call.method == "MIN_getAvailableLanguages") {
+          return Future(() => chineseLanguages);
+        }
+        return null;
+      });
+
+      // Act
+      final result = await platform.getAvailableLanguages();
+
+      // Assert
+      expect(result, isNotNull);
+      expect(result!, chineseLanguages);
+      expectMethodCall("MIN_getAvailableLanguages");
     });
   });
 
@@ -716,6 +810,7 @@ void main() {
       expectMethodCall("MIN_loadWithVenues");
       expect(mockMethodChannel.lastArguments!["key"], testApiKey);
       expect(mockMethodChannel.lastArguments!["venueIds"], isNotNull);
+      expect(mockMethodChannel.lastArguments!["pluginVersion"], pubspecVersion);
     });
 
     test("should remove venues from sync successfully", () async {
@@ -790,7 +885,15 @@ void main() {
 
   group("Edge Cases and Error Handling", () {
     test("should handle different language codes", () async {
-      const languageCodes = ["da", "en", "de", "fr"];
+      const languageCodes = [
+        "da",
+        "en",
+        "de",
+        "fr",
+        "zh-Hans",
+        "zh-Hant",
+        "zh-CN"
+      ];
 
       for (final code in languageCodes) {
         await platform.setLanguage(code);

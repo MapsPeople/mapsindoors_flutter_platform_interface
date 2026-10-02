@@ -106,8 +106,16 @@ void main() {
           }
         case "UTL_polygonDistToClosestEdge":
           {
-            expect(call.arguments["it"], isNotNull);
-            expect(call.arguments["point"], isNotNull);
+            // Both native handlers dispatch on the GeoJSON "type" discriminator
+            // and read "coordinates", so assert the marshalled shape rather than
+            // just non-nullness. The returned number is arbitrary: the real
+            // computation happens natively and is covered by the integration
+            // suites (see mapbox_app/integration_test/mapsindoors_test.dart).
+            final geometry = jsonDecode(call.arguments["it"] as String);
+            expect(geometry["type"], anyOf("Polygon", "MultiPolygon"));
+            expect(geometry["coordinates"], isNotNull);
+            final point = jsonDecode(call.arguments["point"] as String);
+            expect(point["coordinates"], isNotNull);
             return Future(() => 15.25);
           }
         case "UTL_parseMapClientUrl":
@@ -236,10 +244,40 @@ void main() {
       })!;
       var point = MPPoint.withCoordinates(latitude: 57.05, longitude: 9.05);
 
+      // Marshalling only - the mock decides the number, so this asserts that
+      // the geometry and point reach the channel in the shape the native
+      // handlers expect (checked in the mock above), not that the distance is
+      // correct. Correctness is covered by the integration suites.
       var x = await platform.geometryGetSquaredDistanceToClosestEdge(
           polygon, point);
 
       expect(x, isNotNull, reason: "Expected value null");
+      expect(x!, 15.25);
+    });
+
+    test("geometryGetSquaredDistanceToClosestEdge marshals a MultiPolygon",
+        () async {
+      var multiPolygon = MPMultiPolygon.fromJson({
+        "coordinates": [
+          [
+            [
+              [9.0, 57.0],
+              [9.1, 57.0],
+              [9.1, 57.1],
+              [9.0, 57.1],
+              [9.0, 57.0]
+            ]
+          ]
+        ],
+        "bbox": [9.0, 57.0, 9.1, 57.1],
+        "type": "MultiPolygon"
+      })!;
+      var point = MPPoint.withCoordinates(latitude: 57.05, longitude: 9.05);
+
+      var x = await platform.geometryGetSquaredDistanceToClosestEdge(
+          multiPolygon, point);
+
+      expect(x, isNotNull);
       expect(x!, 15.25);
     });
   });

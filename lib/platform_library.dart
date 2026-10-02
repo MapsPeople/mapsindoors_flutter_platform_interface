@@ -7,7 +7,6 @@ import 'dart:math';
 import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
-import 'package:pubspec_parse/pubspec_parse.dart';
 
 part 'directionsrenderer_platform_interface.dart';
 part 'directionsservice_platform_interface.dart';
@@ -16,14 +15,17 @@ part 'mapcontrol_platform_interface.dart';
 part 'mapsindoors_platform_interface.dart';
 part 'util_platform_interface.dart';
 part 'location_platform_interface.dart';
+part 'datasetcache_platform_interface.dart';
 
 part 'src/directionsrenderer_method_channel.dart';
 part 'src/directionsservice_method_channel.dart';
 part 'src/display_rule_method_channel.dart';
 part 'src/mapcontrol_method_channel.dart';
 part 'src/mapsindoors_method_channel.dart';
+part 'src/plugin_version.dart';
 part 'src/util_method_channel.dart';
 part 'src/location_method_channel.dart';
+part 'src/datasetcache_method_channel.dart';
 
 part 'src/util.dart';
 
@@ -54,6 +56,9 @@ part 'models/enums/mp_icon_placement.dart';
 part 'models/enums/mp_venue_status.dart';
 part 'models/enums/mp_selection_mode.dart';
 part 'models/enums/mp_label_position.dart';
+part 'models/enums/mp_stroke_style.dart';
+part 'models/enums/mp_route_animation_type.dart';
+part 'models/enums/mp_dataset_caching_scope.dart';
 
 part 'models/listeners/mp_camera_event_listener.dart';
 part 'models/listeners/on_building_found_at_camera_target_listener.dart';
@@ -70,6 +75,7 @@ part 'models/listeners/on_leg_selected_listener.dart';
 part 'models/listeners/on_live_location_update_listener.dart';
 part 'models/listeners/on_map_ready_listener.dart';
 part 'models/listeners/mp_venue_status_listener.dart';
+part 'models/listeners/on_base_map_cache_progress_listener.dart';
 
 part 'models/routing/mp_route.dart';
 part 'models/routing/mp_route_leg.dart';
@@ -103,6 +109,8 @@ part 'models/mp_route_result.dart';
 part 'models/mp_location_settings.dart';
 part 'models/mp_label_graphic.dart';
 part 'models/mp_poi_type.dart';
+part 'models/mp_directions_renderer_options.dart';
+part 'models/mp_mapbox_style_source.dart';
 
 part 'models/map/mp_camera_update.dart';
 part 'models/map/mp_camera_position.dart';

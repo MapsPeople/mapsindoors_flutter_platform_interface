@@ -29,13 +29,30 @@ class DynamicObjectId {
 }
 
 extension StringColorExtensions on String {
-  Color toColor() {
-    final value = _hexToInteger(substring(1));
-    return Color(value);
-  }
+  /// Parses a `#rrggbb` or `#aarrggbb` string. A colour without an alpha channel is made opaque, rather than the fully transparent colour a plain parse of six hex digits would produce.
+  ///
+  /// Throws a [FormatException] for anything else.
+  Color toColor() =>
+      _colorFromHex(this) ??
+      (throw FormatException("Not a #rrggbb or #aarrggbb colour", this));
 }
 
-int _hexToInteger(String hex) => int.parse(hex, radix: 16);
+/// Parses a `#rrggbb` or `#aarrggbb` string, with or without the `#`, and returns null for anything else, including a value that is not a string at all. A colour without an alpha channel is made opaque.
+Color? _colorFromHex(Object? value) {
+  if (value is! String) {
+    return null;
+  }
+  final hex = value.startsWith("#") ? value.substring(1) : value;
+  // Exactly six or eight digits. Anything longer parses fine and is then masked to 32 bits by Color, which yields a silently wrong colour.
+  if (hex.length != 6 && hex.length != 8) {
+    return null;
+  }
+  final parsed = int.tryParse(hex, radix: 16);
+  if (parsed == null) {
+    return null;
+  }
+  return Color(hex.length == 8 ? parsed : parsed | 0xFF000000);
+}
 
 // ignore_for_file: deprecated_member_use
 

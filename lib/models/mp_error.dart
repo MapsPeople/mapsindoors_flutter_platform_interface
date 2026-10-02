@@ -14,6 +14,12 @@ class MPError {
   /// Occurs if the supplied API key is not a valid MapsIndoors key
   static const int invalidApiKey = 100;
 
+  /// Occurs if the active map provider cannot cache base-map tiles. The Google Maps flavour never can
+  static const int baseMapCachingNotSupported = 9000;
+
+  /// Occurs if base-map tile caching has not been enabled, or was enabled before a MapsIndoors map view existed
+  static const int baseMapCachingNotRegistered = 9001;
+
   /// The error's [code]
   final int code;
 

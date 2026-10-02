@@ -16,19 +16,6 @@ class MethodChannelMapsindoors extends MapsindoorsPlatform {
 
   MethodChannelMapsindoors() {
     listenerChannel.setMethodCallHandler((call) => _listenerHandler(call));
-    mapsIndoorsMethodChannel.setMethodCallHandler((call) => _handler(call));
-  }
-
-  Future<dynamic> _handler(MethodCall call) async {
-    switch (call.method) {
-      case "getFlutterVersion":
-        {
-          final fileContent = await rootBundle.loadString(
-              "packages/mapsindoors_platform_interface/pubspec.yaml");
-          final pubspec = Pubspec.parse(fileContent);
-          return pubspec.version?.canonicalizedVersion;
-        }
-    }
   }
 
   Future<dynamic> _listenerHandler(MethodCall call) async {
@@ -59,8 +46,8 @@ class MethodChannelMapsindoors extends MapsindoorsPlatform {
 
   @override
   Future<MPError?> load(String key) async {
-    final error = await mapsIndoorsMethodChannel
-        .invokeMethod('MIN_initialize', {"key": key});
+    final error = await mapsIndoorsMethodChannel.invokeMethod(
+        'MIN_initialize', {"key": key, "pluginVersion": _pluginVersion});
     return MPError.fromJson(error);
   }
 
@@ -306,7 +293,11 @@ class MethodChannelMapsindoors extends MapsindoorsPlatform {
   @override
   Future<void> loadWithVenues(String key, List<String> venueIds) async {
     final error = await mapsIndoorsMethodChannel.invokeMethod(
-        'MIN_loadWithVenues', {"key": key, "venueIds": jsonEncode(venueIds)});
+        'MIN_loadWithVenues', {
+      "key": key,
+      "venueIds": jsonEncode(venueIds),
+      "pluginVersion": _pluginVersion
+    });
 
     if (error != null) {
       return Future.error(MPError.fromJson(error)!);

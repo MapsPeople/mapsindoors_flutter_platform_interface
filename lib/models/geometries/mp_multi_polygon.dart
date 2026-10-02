@@ -85,7 +85,11 @@ class MPMultiPolygon extends MPGeometry {
     }
   }
 
-  /// Calculates the squared distance from the [point] to the closest edge in the polygon
+  /// Calculates the squared distance from the [point] to the closest edge of the closest polygon in the [MPMultiPolygon].
+  ///
+  /// The unit is 0.25 x squared metres on both platforms, which is what the native SDKs return rather than a metre value. A distance in metres is `2 * sqrt(result)`.
+  ///
+  /// Returns -1 when [point] lies outside the bounding box of every member polygon. That is a sentinel rather than a very small distance, so code that ranks locations by proximity has to filter it out instead of sorting on it. Geometry the platform cannot read throws a `PlatformException` rather than returning a value.
   Future<num?> getSquaredDistanceToClosestEdge(MPPoint point) async =>
       await UtilPlatform.instance
           .geometryGetSquaredDistanceToClosestEdge(this, point);
