@@ -146,19 +146,17 @@ void main() {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, (MethodCall call) async {
         mockMethodChannel.invokedMethods.add(call.method);
-        if (call.method == "DSC_enableBaseMapCaching") {
+        if (call.method == "DSC_synchronizeBaseMapTiles") {
           return jsonEncode({
             "code": MPError.baseMapCachingNotRegistered,
-            "message": "Base-map tile caching needs a MapsIndoors map view"
+            "message": "Base-map tile caching is not enabled"
           });
         }
         return null;
       });
 
       // Act
-      final error = await platform.enableBaseMapCaching(
-          const MPMapboxStyleSource.mapsIndoorsDefault(),
-          MPDataSetCachingScope.full);
+      final error = await platform.synchronizeBaseMapTiles(null);
 
       // Assert
       expect(error?.code, 9001);

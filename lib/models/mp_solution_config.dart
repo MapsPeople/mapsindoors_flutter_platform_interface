@@ -10,6 +10,15 @@ part of 'package:mapsindoors_platform_interface/platform_library.dart';
 class MPSolutionConfig {
   /// Settings related to 3D rendering
   final MPSettings3D settings3D;
+
+  /// The lower bound of the icon zoom band as the solution stores it; null when it sets none.
+  /// Null alone doesn't mean scaling is off: a missing bound defaults to 18 / 22, and an
+  /// invalid band (such as 22 → 18) turns scaling off although both bounds are numbers.
+  final num? iconScaleZoomFrom;
+
+  /// The upper bound of the icon zoom band as the solution stores it; null when it sets none.
+  /// See [iconScaleZoomFrom] for what null does and doesn't mean.
+  final num? iconScaleZoomTo;
   late MPCollisionHandling? _collisionHandling;
   late bool? _enableClustering;
   late MPLocationSettings? _locationSettings;
@@ -25,7 +34,9 @@ class MPSolutionConfig {
         _enableClustering = data["enableClustering"],
         _locationSettings =
             MPLocationSettings.fromJson(data["locationSettings"]),
-        _automatedZoomLimit = data["automatedZoomLimit"] {
+        _automatedZoomLimit = data["automatedZoomLimit"],
+        iconScaleZoomFrom = data["iconScaleZoomFrom"],
+        iconScaleZoomTo = data["iconScaleZoomTo"] {
     if (data["collisionHandling"] is int) {
       _collisionHandling =
           MPCollisionHandling.fromValue(data["collisionHandling"]);

@@ -20,6 +20,14 @@ class MethodChannelDisplayRule extends DisplayRulePlatform {
   }
 
   @override
+  Future<num> getIconScale(MPDisplayRuleId id) async {
+    // Android returns null for a rule without a parent; iOS returns 1, and both draw it as 1.
+    final scale = await displayRuleMethodChannel
+        .invokeMethod<num>("DRU_getIconScale", {"id": id.value});
+    return scale ?? 1;
+  }
+
+  @override
   Future<MPIconSize?> getIconSize(MPDisplayRuleId id) async {
     final ret = await displayRuleMethodChannel
         .invokeMethod("DRU_getIconSize", {"id": id.value});
@@ -30,6 +38,14 @@ class MethodChannelDisplayRule extends DisplayRulePlatform {
   Future<String?> getIconUrl(MPDisplayRuleId id) {
     return displayRuleMethodChannel
         .invokeMethod("DRU_getIconUrl", {"id": id.value});
+  }
+
+  @override
+  Future<num> getIconZoomFactor(MPDisplayRuleId id) async {
+    // Android returns null for a rule without a parent; iOS returns 1, and both draw it as 1.
+    final factor = await displayRuleMethodChannel
+        .invokeMethod<num>("DRU_getIconZoomFactor", {"id": id.value});
+    return factor ?? 1;
   }
 
   @override
@@ -177,6 +193,12 @@ class MethodChannelDisplayRule extends DisplayRulePlatform {
   }
 
   @override
+  Future<void> setIconScale(MPDisplayRuleId id, num scale) {
+    return displayRuleMethodChannel
+        .invokeMethod("DRU_setIconScale", {"id": id.value, "scale": scale});
+  }
+
+  @override
   Future<void> setIconSize(MPDisplayRuleId id, MPIconSize size) {
     return displayRuleMethodChannel.invokeMethod(
         "DRU_setIconSize", {"id": id.value, "size": size._jsonEncode()});
@@ -186,6 +208,18 @@ class MethodChannelDisplayRule extends DisplayRulePlatform {
   Future<void> setIconVisible(MPDisplayRuleId id, bool visible) {
     return displayRuleMethodChannel.invokeMethod(
         "DRU_setIconVisible", {"id": id.value, "visible": visible});
+  }
+
+  @override
+  Future<void> setIconZoomFactor(MPDisplayRuleId id, num factor) {
+    // The native SDKs ignore and log the same values.
+    if (!factor.isFinite || factor <= 0 || factor > 4) {
+      debugPrint("MapsIndoors: ignoring iconZoomFactor $factor, "
+          "it must be finite and 0 < factor <= 4");
+      return Future.value();
+    }
+    return displayRuleMethodChannel.invokeMethod(
+        "DRU_setIconZoomFactor", {"id": id.value, "factor": factor});
   }
 
   @override

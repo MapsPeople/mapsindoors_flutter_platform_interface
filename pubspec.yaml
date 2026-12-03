@@ -1,12 +1,12 @@
 name: mapsindoors_platform_interface
 description: A common platform interface for the mapsindoors plugin.
-version: 4.8.0
+version: 4.9.0
 repository: https://github.com/MapsPeople/mapsindoors_flutter_platform_interface
 homepage: https://www.mapsindoors.com/
 
 environment:
   sdk: ">=2.18.0 <4.0.0"
-  flutter: ">=2.5.0"
+  flutter: ">=3.22.0"
 
 dependencies:
   flutter:

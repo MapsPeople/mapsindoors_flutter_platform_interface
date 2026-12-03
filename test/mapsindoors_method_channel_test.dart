@@ -120,6 +120,8 @@ void main() {
                     "wallOpacity": 0.3,
                   },
                   "collisionHandling": 0,
+                  "iconScaleZoomFrom": 18,
+                  "iconScaleZoomTo": 22.5,
                 },
                 "id": "solutionId",
                 "name": "solutionName",
@@ -679,6 +681,8 @@ void main() {
       // Assert
       expect(result, isNotNull);
       expect(result!.id, "solutionId");
+      expect(result.config.iconScaleZoomFrom, 18);
+      expect(result.config.iconScaleZoomTo, 22.5);
       expectMethodCall("MIN_getSolution");
     });
 

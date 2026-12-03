@@ -34,6 +34,10 @@ abstract class DisplayRulePlatform extends PlatformInterface {
   Future<void> setIcon(MPDisplayRuleId id, String url);
   Future<MPIconSize?> getIconSize(MPDisplayRuleId id);
   Future<void> setIconSize(MPDisplayRuleId id, MPIconSize size);
+  Future<num> getIconScale(MPDisplayRuleId id);
+  Future<void> setIconScale(MPDisplayRuleId id, num scale);
+  Future<num> getIconZoomFactor(MPDisplayRuleId id);
+  Future<void> setIconZoomFactor(MPDisplayRuleId id, num factor);
   Future<MPIconPlacement?> getIconPlacement(MPDisplayRuleId id);
   Future<void> setIconPlacement(MPDisplayRuleId id, MPIconPlacement placement);
   Future<bool?> isLabelVisible(MPDisplayRuleId id);

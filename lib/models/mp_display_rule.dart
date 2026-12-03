@@ -64,6 +64,27 @@ class MPDisplayRule implements DynamicObject<MPDisplayRuleId> {
   Future<void> setIconSize(MPIconSize size) =>
       DisplayRulePlatform.instance.setIconSize(id, size);
 
+  /// Get the icon's scale, a multiplier for the icon's size; 1 when nothing sets one
+  Future<num> getIconScale() => DisplayRulePlatform.instance.getIconScale(id);
+
+  /// Set the icon's scale, a multiplier for the icon's size.
+  ///
+  /// Once set on this rule it can't be cleared to inherit again.
+  Future<void> setIconScale(num scale) =>
+      DisplayRulePlatform.instance.setIconScale(id, scale);
+
+  /// Get the factor the icon reaches at the top of the icon zoom band; 1 when nothing sets one
+  Future<num> getIconZoomFactor() =>
+      DisplayRulePlatform.instance.getIconZoomFactor(id);
+
+  /// Set the factor the icon reaches at the top of the icon zoom band.
+  ///
+  /// Must be finite and 0 < factor <= 4; other values are ignored. 1 means
+  /// no change. Only Mapbox draws it; Google Maps ignores it. Once set on this
+  /// rule it can't be cleared to inherit again.
+  Future<void> setIconZoomFactor(num factor) =>
+      DisplayRulePlatform.instance.setIconZoomFactor(id, factor);
+
   /// Get the icon's placement relative to the anchor point
   Future<MPIconPlacement?> getIconPlacement() =>
       DisplayRulePlatform.instance.getIconPlacement(id);

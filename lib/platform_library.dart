@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+// Flutter 3.47 deprecated the framework's Material library in favour of the material_ui package, which itself needs Flutter 3.47. This plugin supports Flutter 3.22, so it keeps the framework's copy until the minimum Flutter version is raised.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'dart:math';

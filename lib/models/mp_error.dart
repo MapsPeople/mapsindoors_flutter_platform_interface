@@ -17,7 +17,7 @@ class MPError {
   /// Occurs if the active map provider cannot cache base-map tiles. The Google Maps flavour never can
   static const int baseMapCachingNotSupported = 9000;
 
-  /// Occurs if base-map tile caching has not been enabled, or was enabled before a MapsIndoors map view existed
+  /// Occurs if base-map tile caching has not been enabled
   static const int baseMapCachingNotRegistered = 9001;
 
   /// The error's [code]
